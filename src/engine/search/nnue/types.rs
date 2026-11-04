@@ -45,10 +45,8 @@ pub struct Network {
 }
 impl Network {
     pub fn evaluate_nnue(&self, us: &Accumulator, them: &Accumulator) -> i32 {
-        let mut output = unsafe {
-            evaluate_part(&us.vals, &self.output_weight, HL)
-                + evaluate_part(&them.vals, &self.output_weight[HL..], HL)
-        };
+        let mut output = evaluate_part(&us.vals, &self.output_weight, HL)
+            + evaluate_part(&them.vals, &self.output_weight[HL..], HL);
 
         output /= i32::from(QA);
         output += i32::from(self.output_bias);

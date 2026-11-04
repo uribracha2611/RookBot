@@ -39,9 +39,9 @@ pub fn static_exchange_evaluation(board: &Board, curr_mv: MoveData) -> i32 {
         let delta = DIR_SQUARES[initial_square as usize][capture_square as usize];
 
         let hidden_attacker = find_hidden_attackers(board, delta, initial_square);
-        if hidden_attacker.is_some() {
+        if let Some(attacker) = hidden_attacker {
             add_piece_to_attack(
-                hidden_attacker.unwrap(),
+                attacker,
                 &mut curr_turn_attackers,
                 &mut opp_attackers,
                 initial_turn,
@@ -71,9 +71,9 @@ pub fn static_exchange_evaluation(board: &Board, curr_mv: MoveData) -> i32 {
             let delta = DIR_SQUARES[new_piece_captures.1 as usize][capture_square as usize];
 
             let hidden_attacker = find_hidden_attackers(board, delta, new_piece_captures.1);
-            if hidden_attacker.is_some() {
+            if let Some(attacker) = hidden_attacker {
                 add_piece_to_attack(
-                    hidden_attacker.unwrap(),
+                    attacker,
                     &mut curr_turn_attackers,
                     &mut opp_attackers,
                     initial_turn,

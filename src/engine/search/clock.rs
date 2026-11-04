@@ -17,7 +17,7 @@ pub enum ClockOption {
     MOVETIME(u64),
     TIME(DYNAMICTIME),
     DEPTH(u32),
-    NOT_CHOSEN,
+    NotChosen,
 }
 impl ClockOption {
     pub fn from_nodes(nodes: u64) -> ClockOption {
@@ -49,7 +49,7 @@ pub struct TimeManager {
 impl Default for TimeManager {
     fn default() -> Self {
         TimeManager {
-            clock: ClockOption::NOT_CHOSEN,
+            clock: ClockOption::NotChosen,
             hard_time: Duration::from_secs(0),
             soft_time: Duration::from_secs(0),
             start_time: Instant::now(),
@@ -95,7 +95,7 @@ impl TimeManager {
             }
             ClockOption::TIME(_) => self.start_time.elapsed() >= self.hard_time,
             ClockOption::DEPTH(_) => false,
-            ClockOption::NOT_CHOSEN => unreachable!(),
+            ClockOption::NotChosen => unreachable!(),
         }
     }
     pub fn check_if_time_only_done(&self) -> bool {

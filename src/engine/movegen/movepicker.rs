@@ -1,3 +1,4 @@
+#![allow(unused_imports)]
 use std::fmt;
 
 use crate::engine::{
@@ -253,18 +254,18 @@ impl MovePicker {
         }
         if self.stage == MovegenStages::QuietMoves
             && !self.skip_quiets
-                && let Some(mv_data) = self.get_move(board, refs)
-            {
-                let mv = mv_data.get_mv();
-                let score = mv_data.get_score();
-                if score > MIN_BAD_CAP_VALUE {
-                    #[cfg(debug_assertions)]
-                    debug_assert!(!mv.is_capture());
+            && let Some(mv_data) = self.get_move(board, refs)
+        {
+            let mv = mv_data.get_mv();
+            let score = mv_data.get_score();
+            if score > MIN_BAD_CAP_VALUE {
+                #[cfg(debug_assertions)]
+                debug_assert!(!mv.is_capture());
 
-                    return Some(mv);
-                }
-                self.index -= 1;
+                return Some(mv);
             }
+            self.index -= 1;
+        }
         self.stage = if self.skip_quiets {
             MovegenStages::Done
         } else {

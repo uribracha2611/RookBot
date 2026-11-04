@@ -1,12 +1,13 @@
-use RookBot::engine::board::board::Board;
-use RookBot::engine::datagen::functions::run_game;
-use RookBot::engine::movegen::generate::{generate_moves, update_check};
-use RookBot::engine::movegen::movelist::MoveList;
-use RookBot::engine::search::clock::{ClockOption, TimeManager};
-use RookBot::engine::search::search::search;
-use RookBot::engine::search::transposition_table::TranspositionTable;
 use clap::Parser;
 use rand::prelude::*;
+use rook_bot::engine::movegen::generate::{generate_moves, update_check};
+use rook_bot::engine::movegen::movelist::MoveList;
+use rook_bot::engine::search::transposition_table::TranspositionTable;
+use rook_bot::engine::search::{
+    clock::{ClockOption, TimeManager},
+    search::search,
+};
+use rook_bot::engine::{board::board::Board, datagen::functions::run_game};
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufRead, BufReader, BufWriter, Error, Write};
 use std::sync::{Arc, Mutex};
@@ -200,7 +201,7 @@ pub fn choose_random_opening(fens: &[String], random_move_count: i32, node_limit
             let mut moves = MoveList::new();
             generate_moves(
                 &mut board,
-                RookBot::engine::movegen::generate::GENTYPE::AllMoves,
+                rook_bot::engine::movegen::generate::GENTYPE::AllMoves,
                 &mut moves,
             );
 
@@ -224,7 +225,7 @@ pub fn choose_random_opening(fens: &[String], random_move_count: i32, node_limit
         let mut moves = MoveList::new();
         generate_moves(
             &mut board,
-            RookBot::engine::movegen::generate::GENTYPE::AllMoves,
+            rook_bot::engine::movegen::generate::GENTYPE::AllMoves,
             &mut moves,
         );
 

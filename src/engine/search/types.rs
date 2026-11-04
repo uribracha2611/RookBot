@@ -3,7 +3,7 @@ use crate::engine::board::piece::{Piece, PieceColor};
 use crate::engine::movegen::movedata::MoveData;
 use crate::engine::search::move_ordering::KillerMoves;
 use crate::engine::search::transposition_table::TranspositionTable;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const HISTORY_MAX: i16 = 16_384;
 
@@ -68,14 +68,13 @@ impl SearchInput {
 }
 
 #[derive(Copy, Clone)]
-struct MoveEntryStack {
+pub struct MoveEntryStack {
     mv: MoveData,
     piece_moved: Piece,
 }
 pub struct SearchRefs<'a> {
     pub killer_moves: KillerMoves,
     nodes_evaluated: u64,
-    start_time: Option<Instant>,
     history_table: [[[i16; 64]; 64]; 2],
     eval_stack: [Option<i32>; 256],
     move_stack: [Option<MoveEntryStack>; 256],
@@ -89,7 +88,6 @@ impl SearchRefs<'_> {
         SearchRefs {
             killer_moves,
             nodes_evaluated: 0,
-            start_time: Some(Instant::now()),
             history_table,
             eval_stack: [None; 256],
             move_stack: [None; 256],

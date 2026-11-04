@@ -10,13 +10,22 @@ pub struct Position {
 
 impl Position {
     pub const fn add_position_const(self, other: Position) -> Position {
-        Position { x: self.x + other.x, y: self.y + other.y }
+        Position {
+            x: self.x + other.x,
+            y: self.y + other.y,
+        }
     }
     pub const fn sub_position_const(self, other: Position) -> Position {
-        Position { x: self.x - other.x, y: self.y - other.y }
+        Position {
+            x: self.x - other.x,
+            y: self.y - other.y,
+        }
     }
     pub const fn mul_position_const(self, other: i8) -> Position {
-        Position { x: self.x * other, y: self.y * other }
+        Position {
+            x: self.x * other,
+            y: self.y * other,
+        }
     }
     /// Creates a new `Position` without bounds checking.
     pub const fn new(x: i8, y: i8) -> Self {
@@ -33,7 +42,6 @@ impl Position {
     }
 
     /// Converts a chess notation string (e.g., "e2") to a `Position`. Panics if invalid notation.
-
     /// Converts a linear index (0-63) to a `Position`. Alias for `from_sqr`.
     pub fn from_index(index: i8) -> Option<Self> {
         Position::from_sqr(index)

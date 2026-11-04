@@ -9,6 +9,7 @@ pub const MAX_EXTENSIONS: i32 = 5;
 
 pub static mut LMR_TABLE: [[i32; 64]; 64] = [[0; 64]; 64];
 pub fn init_lmr() {
+    #[allow(clippy::needless_range_loop)]
     for depth in 0..64 {
         for move_count in 0..64 {
             if depth < 3 || move_count < 1 {
@@ -23,4 +24,3 @@ pub fn init_lmr() {
         }
     }
 }
-

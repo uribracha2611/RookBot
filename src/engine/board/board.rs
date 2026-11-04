@@ -186,22 +186,13 @@ impl Board {
     }
 
     fn viri_is_castling_right_square(self: &Board, sqr: u8) -> bool {
-        if sqr == WHITE_KINGSIDE_ROOK_START && self.game_state.castle_white.is_allowed(&Kingside) {
-            return true;
-        } else if sqr == WHITE_QUEENSIDE_ROOK_START
-            && self.game_state.castle_white.is_allowed(&Queenside)
-        {
-            return true;
-        }
-
-        if sqr == BLACK_KINGSIDE_ROOK_START && self.game_state.castle_black.is_allowed(&Kingside) {
-            return true;
-        } else if sqr == BLACK_QUEENSIDE_ROOK_START
-            && self.game_state.castle_black.is_allowed(&Queenside)
-        {
-            return true;
-        }
-        false
+        (sqr == WHITE_KINGSIDE_ROOK_START && self.game_state.castle_white.is_allowed(&Kingside))
+            || (sqr == WHITE_QUEENSIDE_ROOK_START
+                && self.game_state.castle_white.is_allowed(&Queenside))
+            || (sqr == BLACK_KINGSIDE_ROOK_START
+                && self.game_state.castle_black.is_allowed(&Kingside))
+            || (sqr == BLACK_QUEENSIDE_ROOK_START
+                && self.game_state.castle_black.is_allowed(&Queenside))
     }
 
     pub fn pack_pieces_into_viri(&self) -> Array32U4 {

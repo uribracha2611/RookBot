@@ -1,11 +1,11 @@
 pub const STARTPOS_FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-use RookBot::engine::movegen::magic::precomputed::precompute_magics;
-use RookBot::engine::search::clock::TimeManager;
-use RookBot::engine::search::constants::init_lmr;
-use RookBot::engine::search::transposition_table::TranspositionTable;
-use RookBot::uci::handle_command;
-use RookBot::{engine::board::board::Board, uci::UciOption};
 use mimalloc::MiMalloc;
+use rook_bot::engine::movegen::magic::precomputed::precompute_magics;
+use rook_bot::engine::search::clock::TimeManager;
+use rook_bot::engine::search::constants::init_lmr;
+use rook_bot::engine::search::transposition_table::TranspositionTable;
+use rook_bot::uci::handle_command;
+use rook_bot::{engine::board::board::Board, uci::UciOption};
 use std::io::{self, BufRead};
 
 #[global_allocator]
@@ -19,7 +19,7 @@ fn main() {
 
     let mut time_manager = TimeManager::default();
     let mut uci_option = UciOption::default();
-    for command in stdin.lock().lines().flatten() {
+    for command in stdin.lock().lines().map_while(Result::ok) {
         handle_command(
             &command,
             &mut board,

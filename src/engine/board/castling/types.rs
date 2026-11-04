@@ -108,12 +108,12 @@ impl AllowedCastling {
 
     /// Check if castling is allowed.
     pub fn is_allowed(&self, side: &CastlingSide) -> bool {
-        match (self, side) {
-            (AllowedCastling::Kingside, CastlingSide::Kingside) => true,
-            (AllowedCastling::Queenside, CastlingSide::Queenside) => true,
-            (AllowedCastling::Both, _) => true,
-            _ => false,
-        }
+        matches!(
+            (self, side),
+            (AllowedCastling::Kingside, CastlingSide::Kingside)
+                | (AllowedCastling::Queenside, CastlingSide::Queenside)
+                | (AllowedCastling::Both, _)
+        )
     }
 
     pub fn disallow_castling(&self, side: AllowedCastling) -> AllowedCastling {

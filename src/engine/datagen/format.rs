@@ -1,7 +1,7 @@
+#![allow(non_camel_case_types)]
 use crate::engine::board::board::Board;
 use std::io::Write;
 use std::num::NonZeroU16;
-
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[repr(C)]
 pub struct BoardPacked {

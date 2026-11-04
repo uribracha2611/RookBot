@@ -17,7 +17,6 @@ use crate::engine::search::nnue::NNUE_NETWORK;
 use crate::engine::search::transposition_table::EntryType::UpperBound;
 use crate::engine::search::transposition_table::{EntryType, TranspositionTable};
 use crate::engine::search::types::{SearchOutput, SearchRefs};
-use num_traits::real::Real;
 
 pub fn quiescence_search(
     board: &mut Board,
@@ -170,11 +169,10 @@ pub fn eval(board: &Board) -> i32 {
     } else {
         (board.game_state.acc_black, board.game_state.acc_white)
     };
-    
 
     NNUE_NETWORK.evaluate_nnue(&friendly_acc, &opp_acc)
 }
-pub fn pick_move(ml: &mut MoveList, start_index: u8, scores: &mut Vec<i32>) {
+pub fn pick_move(ml: &mut MoveList, start_index: u8, scores: &mut [i32]) {
     for i in (start_index + 1)..(ml.len() as u8) {
         if scores[i as usize] > scores[start_index as usize] {
             ml.swap(start_index as usize, i as usize);
@@ -450,8 +448,7 @@ fn search_common(
         board.make_move(curr_move);
         let mut score_mv = 0;
         if depth >= 3 && !curr_move.is_capture() && !curr_move.is_promotion() && is_pvs {
-            let new_depth =
-                depth - reduce_depth(depth, legal_move_count, improving, hist);
+            let new_depth = depth - reduce_depth(depth, legal_move_count, improving, hist);
 
             score_mv = -search_common(
                 board,
