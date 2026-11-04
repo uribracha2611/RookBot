@@ -91,7 +91,7 @@ impl TimeManager {
             ClockOption::MOVETIME(time) => {
                 let elapsed = self.start_time.elapsed();
                 let elapsed_milis = elapsed.as_millis() as u64;
-                return elapsed_milis >= time;
+                elapsed_milis >= time
             }
             ClockOption::TIME(_) => self.start_time.elapsed() >= self.hard_time,
             ClockOption::DEPTH(_) => false,
@@ -103,7 +103,7 @@ impl TimeManager {
             ClockOption::MOVETIME(time) => {
                 let elapsed = self.start_time.elapsed();
                 let elapsed_milis = elapsed.as_millis() as u64;
-                return elapsed_milis >= time;
+                elapsed_milis >= time
             }
             ClockOption::TIME(_) => self.start_time.elapsed() >= self.hard_time,
             _ => false,

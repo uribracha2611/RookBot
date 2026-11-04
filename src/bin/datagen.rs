@@ -209,7 +209,7 @@ pub fn choose_random_opening(fens: &[String], random_move_count: i32, node_limit
                 break;
             }
 
-            let random_move = match moves.into_iter().choose(&mut rng) {
+            let random_move = match moves.iter().choose(&mut rng) {
                 Some(m) => m.get_mv(),
                 None => {
                     failed = true;

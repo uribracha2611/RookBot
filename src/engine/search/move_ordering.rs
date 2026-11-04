@@ -31,8 +31,8 @@ pub fn get_move_score(mv: MoveData, ply: usize, board: &Board, refs: &SearchRefs
     if mv.is_capture() {
         BASE_CAPTURE + capture_formula(board, mv)
     } else {
-        (refs.get_history_value(mv, board.turn) as i32)
-            + (refs.get_cont_history(board, ply as i32, mv) as i32)
+        refs.get_history_value(mv, board.turn)
+            + refs.get_cont_history(board, ply as i32, mv)
     }
 }
 #[inline(always)]

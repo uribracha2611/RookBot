@@ -40,13 +40,13 @@ pub fn generate_all_opp_attacks(board: &Board) -> Bitboard {
 fn get_quiet_bitboard(opp_pieces: Bitboard, gen_type: GENTYPE) -> Bitboard {
     match gen_type {
         GENTYPE::CapOnly => {
-            return opp_pieces;
+            opp_pieces
         }
         GENTYPE::AllMoves => {
-            return Bitboard::new(u64::MAX);
+            Bitboard::new(u64::MAX)
         }
         GENTYPE::QuietOnly => {
-            return !opp_pieces;
+            !opp_pieces
         }
     }
 }

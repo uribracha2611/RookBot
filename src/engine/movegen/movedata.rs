@@ -228,7 +228,7 @@ impl MoveData {
         let to = self.to();
 
         if self.is_en_passant() {
-            return if to >= 40 && to <= 47 { to - 8 } else { to + 8 };
+            return if (40..=47).contains(&to) { to - 8 } else { to + 8 };
         }
 
         to

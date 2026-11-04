@@ -557,7 +557,7 @@ impl Board {
             {
                 return false;
             }
-            if is_pinned(&self, from as u8)
+            if is_pinned(self, from as u8)
                 && ALIGN_MASK[from][self.game_state.curr_king as usize]
                     != ALIGN_MASK[to][self.game_state.curr_king as usize]
             {

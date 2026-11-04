@@ -187,7 +187,7 @@ impl SearchRefs<'_> {
     }
 
     pub fn get_cont_history(&self, board: &Board, ply: i32, mv: MoveData) -> i32 {
-        let mut cont = 0 as i32;
+        let mut cont = 0_i32;
         let piece_1 = board.game_state.squares[mv.from() as usize].unwrap();
 
         if ply >= 1

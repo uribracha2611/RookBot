@@ -170,9 +170,9 @@ pub fn eval(board: &Board) -> i32 {
     } else {
         (board.game_state.acc_black, board.game_state.acc_white)
     };
-    let score = NNUE_NETWORK.evaluate_nnue(&friendly_acc, &opp_acc);
+    
 
-    score
+    NNUE_NETWORK.evaluate_nnue(&friendly_acc, &opp_acc)
 }
 pub fn pick_move(ml: &mut MoveList, start_index: u8, scores: &mut Vec<i32>) {
     for i in (start_index + 1)..(ml.len() as u8) {
@@ -451,7 +451,7 @@ fn search_common(
         let mut score_mv = 0;
         if depth >= 3 && !curr_move.is_capture() && !curr_move.is_promotion() && is_pvs {
             let new_depth =
-                depth - reduce_depth(depth, legal_move_count as i32, improving, hist as i32);
+                depth - reduce_depth(depth, legal_move_count, improving, hist);
 
             score_mv = -search_common(
                 board,

@@ -251,8 +251,8 @@ impl MovePicker {
                 get_moves_score(&mut self.moves, 0, board, refs, curr_end, new_end);
             }
         }
-        if self.stage == MovegenStages::QuietMoves {
-            if !self.skip_quiets
+        if self.stage == MovegenStages::QuietMoves
+            && !self.skip_quiets
                 && let Some(mv_data) = self.get_move(board, refs)
             {
                 let mv = mv_data.get_mv();
@@ -265,7 +265,6 @@ impl MovePicker {
                 }
                 self.index -= 1;
             }
-        }
         self.stage = if self.skip_quiets {
             MovegenStages::Done
         } else {
