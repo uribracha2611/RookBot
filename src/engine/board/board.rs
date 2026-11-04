@@ -15,8 +15,6 @@ use crate::engine::movegen::magic::functions::{get_bishop_attacks, get_rook_atta
 use crate::engine::movegen::movedata::MoveData;
 use crate::engine::search::nnue::NNUE_NETWORK;
 use crate::engine::search::nnue::types::{Accumulator, get_feature_indices};
-use crate::engine::search::psqt::constants::GAMEPHASE_INC;
-use crate::engine::search::psqt::function::get_psqt;
 use crate::engine::search::zobrist::constants::{
     ZOBRIST_CASTLING, ZOBRIST_EN_PASSANT, ZOBRIST_KEYS, ZOBRIST_SIDE_TO_MOVE,
 };
@@ -795,34 +793,7 @@ impl Board {
 
         zobrist
     }
-    pub fn calc_eval(&self) -> (i32, i32, i32, i32) {
-        let mut eval_white_mg = 0;
-        let mut eval_black_mg = 0;
-        let mut eval_white_eg = 0;
-        let mut eval_black_eg = 0;
-        for sqr in 0..64 {
-            if let Some(piece) = self.game_state.squares[sqr] {
-                let psqt = get_psqt(sqr, piece);
-                if piece.piece_color == PieceColor::WHITE {
-                    eval_white_mg += psqt.get_middle_game();
-                    eval_white_eg += psqt.get_end_game();
-                } else {
-                    eval_black_mg += psqt.get_middle_game();
-                    eval_black_eg += psqt.get_end_game();
-                }
-            }
-        }
-        (eval_white_mg, eval_white_eg, eval_black_mg, eval_black_eg)
-    }
-    pub fn calc_gamephase(&self) -> i32 {
-        let mut gamephase = 0;
-        for sqr in 0..64 {
-            if let Some(piece) = self.game_state.squares[sqr] {
-                gamephase += GAMEPHASE_INC[piece.piece_type as usize];
-            }
-        }
-        gamephase
-    }
+
     fn toggle_only_hash_piece(hash: &mut u64, square: u8, piece: Piece) {
         let index = 6 * piece.piece_color.to_index() + piece.piece_type.to_index();
         *hash ^= ZOBRIST_KEYS[index][square as usize];
