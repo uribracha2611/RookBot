@@ -97,7 +97,7 @@ pub fn handle_command(
             std::process::exit(0);
         }
         "ucinewgame" => {
-            *tt_table = TranspositionTable::from_mb(TT_MB_DEFAULT as usize);
+            *tt_table = TranspositionTable::from_mb(uci_option.tt_mb as usize);
         }
         "setoption" => {
             handle_setoption(&words[1..].join(" "), uci_option, tt_table);
@@ -130,7 +130,7 @@ pub fn handle_command(
         }
 
         "bench" => {
-            bench();
+            bench(uci_option);
         }
         "eval" => {
             println!("eval: {}", eval(board));
@@ -141,19 +141,19 @@ pub fn handle_command(
     }
 }
 
-fn bench() {
+fn bench(uci_option: &UciOption) {
     let mut total_time: Duration = Duration::from_millis(0);
     let mut total_nodes: u64 = 0;
 
     let mut time_managment = TimeManager::default();
     time_managment.set_clock(ClockOption::from_depth(7));
     for pos in FENS_FOR_BENCH {
-        let mut tt_table = TranspositionTable::from_mb(64);
+        let mut tt_table = TranspositionTable::from_mb(uci_option.tt_mb as usize);
         let mut board = Board::from_fen(pos);
         let now = Instant::now();
         let res = search(&mut board, &mut tt_table, &time_managment);
         total_time += now.elapsed();
-        total_nodes += res.nodes_evaluated as u64;
+        total_nodes += res.nodes_evaluated;
     }
 
     // Calculate total time in seconds as a float.
