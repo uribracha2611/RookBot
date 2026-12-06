@@ -11,7 +11,7 @@ use std::default::Default;
 use std::time::{Duration, Instant};
 
 const STARTPOS_FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const TT_MB_DEFAULT: i32 = 64;
+const TT_MB_DEFAULT: i32 = 16;
 pub struct UciOption {
     tt_mb: i32,
 }
@@ -234,42 +234,35 @@ pub fn handle_go(
 
     while i < parts.len() {
         match parts[i] {
-            "depth"
-                if i + 1 < parts.len() => {
-                    depth = Some(parts[i + 1].parse::<u32>().unwrap());
-                    i += 1;
-                }
-            "movetime"
-                if i + 1 < parts.len() => {
-                    movetime = Some(parts[i + 1].parse::<u64>().unwrap());
-                    i += 1;
-                }
-            "wtime"
-                if i + 1 < parts.len() => {
-                    wtime = Some(parts[i + 1].parse::<u64>().unwrap());
-                    i += 1;
-                }
-            "btime"
-                if i + 1 < parts.len() => {
-                    btime = Some(parts[i + 1].parse::<u64>().unwrap());
+            "depth" if i + 1 < parts.len() => {
+                depth = Some(parts[i + 1].parse::<u32>().unwrap());
+                i += 1;
+            }
+            "movetime" if i + 1 < parts.len() => {
+                movetime = Some(parts[i + 1].parse::<u64>().unwrap());
+                i += 1;
+            }
+            "wtime" if i + 1 < parts.len() => {
+                wtime = Some(parts[i + 1].parse::<u64>().unwrap());
+                i += 1;
+            }
+            "btime" if i + 1 < parts.len() => {
+                btime = Some(parts[i + 1].parse::<u64>().unwrap());
 
-                    i += 1;
-                }
-            "winc"
-                if i + 1 < parts.len() => {
-                    winc = Some(parts[i + 1].parse::<u64>().unwrap());
-                    i += 1;
-                }
-            "binc"
-                if i + 1 < parts.len() => {
-                    binc = Some(parts[i + 1].parse::<u64>().unwrap());
-                    i += 1;
-                }
-            "nodes"
-                if i + 1 < parts.len() => {
-                    nodes = Some(parts[i + 1].parse::<u64>().unwrap());
-                    i += 1;
-                }
+                i += 1;
+            }
+            "winc" if i + 1 < parts.len() => {
+                winc = Some(parts[i + 1].parse::<u64>().unwrap());
+                i += 1;
+            }
+            "binc" if i + 1 < parts.len() => {
+                binc = Some(parts[i + 1].parse::<u64>().unwrap());
+                i += 1;
+            }
+            "nodes" if i + 1 < parts.len() => {
+                nodes = Some(parts[i + 1].parse::<u64>().unwrap());
+                i += 1;
+            }
             _ => {}
         }
         i += 1;
