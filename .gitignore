@@ -18,3 +18,4 @@ src/engine/search/nnue/nets
 /src/nnue-64.bin
 !.gitignore
 !rust-toolchain.toml
+!readme.md
