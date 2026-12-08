@@ -218,7 +218,7 @@ pub fn search(
         }
 
         best_eval = eval;
-        if current_depth >= 5 && best_eval >= beta || best_eval <= alpha {
+        if (current_depth >= 5 && best_eval >= beta) || (best_eval <= alpha) {
             alpha = -INFINITY;
             beta = INFINITY;
             let eval = search_common(
