@@ -172,6 +172,17 @@ pub fn eval(board: &Board) -> i32 {
 
     NNUE_NETWORK.evaluate_nnue(&friendly_acc, &opp_acc)
 }
+
+pub fn format_score(score: i32) -> String {
+    let plies = MATE_VALUE - score.abs();
+    if (0..1000).contains(&plies) {
+        let moves = (plies + 1) / 2;
+        format!("mate {}", if score > 0 { moves } else { -moves })
+    } else {
+        format!("cp {}", score)
+    }
+}
+
 pub fn pick_move(ml: &mut MoveList, start_index: u8, scores: &mut [i32]) {
     for i in (start_index + 1)..(ml.len() as u8) {
         if scores[i as usize] > scores[start_index as usize] {
@@ -234,10 +245,10 @@ pub fn search(
             best_eval = eval;
         }
         println!(
-            "info depth {} nodes {} score cp {} pv {} time {}",
+            "info depth {} nodes {} score {} pv {} time {}",
             current_depth,
             refs.get_nodes_evaluated(),
-            best_eval,
+            format_score(best_eval),
             principal_variation
                 .iter()
                 .map(|x| x.to_algebraic())

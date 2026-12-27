@@ -1,11 +1,12 @@
 use crate::constants::FENS_FOR_BENCH;
 use crate::engine::board::board::Board;
 use crate::engine::board::piece::PieceColor::{BLACK, WHITE};
-use crate::engine::movegen::movedata::MoveData;
+use crate::engine::movegen::generate::{GENTYPE, generate_moves, update_check};
+use crate::engine::movegen::movelist::MoveList;
 
 use crate::engine::perft::perft_bulk;
 use crate::engine::search::clock::{ClockOption, DYNAMICTIME, TimeManager};
-use crate::engine::search::search::{eval, search};
+use crate::engine::search::search::{eval, format_score, search};
 use crate::engine::search::transposition_table::TranspositionTable;
 use std::default::Default;
 use std::time::{Duration, Instant};
@@ -82,7 +83,9 @@ pub fn handle_command(
     uci_option: &mut UciOption,
 ) {
     let words = command.split_whitespace().collect::<Vec<&str>>();
-    let first_word = words[0];
+    let Some(&first_word) = words.first() else {
+        return;
+    };
     match first_word {
         "uci" => {
             println!("id name rookbot");
@@ -107,8 +110,7 @@ pub fn handle_command(
         }
 
         "position" => {
-            let remaining_string = command.split(" ").collect::<Vec<&str>>()[1..].join(" ");
-            handle_position(remaining_string, board)
+            handle_position(&words[1..], board);
         }
         "go" => {
             handle_go(command, board, tt_table, time_manager);
@@ -172,48 +174,44 @@ fn bench(uci_option: &UciOption) {
         nps_integer
     );
 }
-fn handle_position(command: String, board: &mut Board) {
-    let parts: Vec<&str> = command.split(" ").collect();
-    match parts[0] {
-        // If the command is "startpos", set the board to the starting position.
-        "startpos" => {
-            *board = Board::from_fen(STARTPOS_FEN); // Assuming STARTPOS_FEN is a constant for the standard starting position
-            // If moves follow, apply them
-            if parts.len() > 1 && parts[1] == "moves" {
-                let moves = parts[2..].to_vec(); // Collect all moves
-                apply_moves(board, &moves); // Assuming you have a function to apply moves
-            }
-        }
+fn legal_moves(board: &mut Board) -> MoveList {
+    update_check(board);
+    let mut moves = MoveList::new();
+    generate_moves(board, GENTYPE::AllMoves, &mut moves);
+    moves
+}
 
-        // If the command is "fen", extract the FEN from the command and set the board.
-        "fen" => {
-            if parts.len() > 1 {
-                let fen = parts[1..7].join(" "); // Join the rest of the parts to form the full FEN string
-                *board = Board::from_fen(&fen); // Set the board using the FEN string
-                // If moves follow, apply them
-                if parts.len() > 2 && parts.get(7) == Some(&"moves") {
-                    let moves = parts[8..].to_vec(); // Collect all moves
-                    apply_moves(board, &moves); // Apply the moves on top of the FEN
-                }
-            } else {
-                // Handle invalid command if FEN part is missing
-                eprintln!("Error: FEN string is missing in the 'fen' command.");
-            }
+fn handle_position(words: &[&str], board: &mut Board) {
+    let moves_at = words.iter().position(|&w| w == "moves").unwrap_or(words.len());
+    let fen = match words[..moves_at] {
+        ["startpos"] => STARTPOS_FEN.to_string(),
+        ["fen", ref fields @ ..] if (4..=6).contains(&fields.len()) => {
+            let mut fields = fields.to_vec();
+            fields.extend_from_slice(&["0", "1"][fields.len() - 4..]);
+            fields.join(" ")
         }
-
-        // Handle any other cases, potentially printing an error or logging invalid command.
         _ => {
-            eprintln!("Error: Unknown command: {}", parts[0]);
+            println!("info string invalid position command");
+            return;
         }
+    };
+
+    let mut new_board = Board::from_fen(&fen);
+    for &text in words.iter().skip(moves_at + 1) {
+        let legal = legal_moves(&mut new_board);
+        let Some(mv) = legal.iter_mv().find(|m| m.to_algebraic() == text) else {
+            println!("info string illegal move {text}");
+            return;
+        };
+        new_board.make_move(mv);
     }
+    *board = new_board;
 }
 
-fn apply_moves(board: &mut Board, moves: &Vec<&str>) {
-    for curr_move in moves {
-        let move_from_algebric = MoveData::from_algebraic(curr_move, board);
-        board.make_move(move_from_algebric);
-    }
+fn parse_ms(text: &str) -> Option<u64> {
+    text.parse::<i64>().ok().map(|v| v.max(0) as u64)
 }
+
 pub fn handle_go(
     command: &str,
     board: &mut Board,
@@ -235,32 +233,32 @@ pub fn handle_go(
     while i < parts.len() {
         match parts[i] {
             "depth" if i + 1 < parts.len() => {
-                depth = Some(parts[i + 1].parse::<u32>().unwrap());
+                depth = parts[i + 1].parse::<u32>().ok();
                 i += 1;
             }
             "movetime" if i + 1 < parts.len() => {
-                movetime = Some(parts[i + 1].parse::<u64>().unwrap());
+                movetime = parse_ms(parts[i + 1]);
                 i += 1;
             }
             "wtime" if i + 1 < parts.len() => {
-                wtime = Some(parts[i + 1].parse::<u64>().unwrap());
+                wtime = parse_ms(parts[i + 1]);
                 i += 1;
             }
             "btime" if i + 1 < parts.len() => {
-                btime = Some(parts[i + 1].parse::<u64>().unwrap());
+                btime = parse_ms(parts[i + 1]);
 
                 i += 1;
             }
             "winc" if i + 1 < parts.len() => {
-                winc = Some(parts[i + 1].parse::<u64>().unwrap());
+                winc = parse_ms(parts[i + 1]);
                 i += 1;
             }
             "binc" if i + 1 < parts.len() => {
-                binc = Some(parts[i + 1].parse::<u64>().unwrap());
+                binc = parse_ms(parts[i + 1]);
                 i += 1;
             }
             "nodes" if i + 1 < parts.len() => {
-                nodes = Some(parts[i + 1].parse::<u64>().unwrap());
+                nodes = parts[i + 1].parse::<u64>().ok();
                 i += 1;
             }
             _ => {}
@@ -292,6 +290,11 @@ pub fn handle_go(
         panic!("only depth, movetime, winc, binc and nodes supported so far for go command");
     };
 
+    if legal_moves(board).is_empty() {
+        println!("bestmove 0000");
+        return;
+    }
+
     let time_test = Instant::now();
 
     let result = search(board, tt_table, time_manager);
@@ -307,10 +310,10 @@ pub fn handle_go(
     let depth = result.depth;
     let nodes = result.nodes_evaluated;
     println!(
-        "info depth {} nodes {} score cp {} pv {} time {}",
+        "info depth {} nodes {} score {} pv {} time {}",
         depth,
         nodes,
-        score,
+        format_score(score),
         pv,
         time_test.elapsed().as_millis()
     );
