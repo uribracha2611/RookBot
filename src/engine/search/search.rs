@@ -198,7 +198,7 @@ pub fn search(
             alpha = best_eval - VAL_WINDOW;
             beta = best_eval + VAL_WINDOW;
         }
-        if time_manager.check_if_soft_time_done() {
+        if current_depth > 1 && time_manager.check_if_soft_time_done() {
             break;
         }
         let old_pv = principal_variation.clone();
