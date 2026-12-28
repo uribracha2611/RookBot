@@ -4,7 +4,7 @@ use rook_bot::engine::movegen::magic::precomputed::precompute_magics;
 use rook_bot::engine::search::clock::TimeManager;
 use rook_bot::engine::search::constants::init_lmr;
 use rook_bot::engine::search::transposition_table::TranspositionTable;
-use rook_bot::uci::handle_command;
+use rook_bot::uci::{TT_MB_DEFAULT, handle_command};
 use rook_bot::{engine::board::board::Board, uci::UciOption};
 use std::io::{self, BufRead};
 
@@ -15,7 +15,7 @@ fn main() {
     init_lmr();
     let stdin = io::stdin();
     let mut board = Board::from_fen(STARTPOS_FEN);
-    let mut transposition_table = TranspositionTable::from_mb(64);
+    let mut transposition_table = TranspositionTable::from_mb(TT_MB_DEFAULT as usize);
 
     let mut time_manager = TimeManager::default();
     let mut uci_option = UciOption::default();

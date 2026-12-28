@@ -12,7 +12,7 @@ use std::default::Default;
 use std::time::{Duration, Instant};
 
 const STARTPOS_FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const TT_MB_DEFAULT: i32 = 16;
+pub const TT_MB_DEFAULT: i32 = 16;
 pub struct UciOption {
     tt_mb: i32,
 }
@@ -90,7 +90,9 @@ pub fn handle_command(
         "uci" => {
             println!("id name rookbot");
             println!("id author rookbot");
-            println!("option name Hash type spin default 64 min 1 max 33554432");
+            println!(
+                "option name Hash type spin default {TT_MB_DEFAULT} min 1 max 33554432"
+            );
             println!("uciok");
         }
         "isready" => {

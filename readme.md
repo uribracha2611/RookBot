@@ -87,7 +87,7 @@ Ptnml(0-2): [58, 211, 307, 179, 45], WL/DD Ratio: 1.56
 
 | Name | Type | Default | Description |
 |---|---|---:|---|
-| Hash | spin | 64 | Hash table size in MB |
+| Hash | spin | 16 | Hash table size in MB |
 
 ## Building
 
