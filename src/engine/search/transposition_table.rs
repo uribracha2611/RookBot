@@ -103,6 +103,7 @@ impl TranspositionTable {
         }
         None
     }
+    #[cfg(target_arch = "x86_64")]
     pub fn prefetch(&self, hash: u64) {
         let index = (hash & ((self.table.len() - 1) as u64)) as usize;
         unsafe {
@@ -115,8 +116,11 @@ impl TranspositionTable {
     pub fn prefetch(&self, hash: u64) {
         let index = (hash & ((self.table.len() - 1) as u64)) as usize;
         unsafe {
-            use core::arch::aarch64::__prefetch;
-            __prefetch(self.table.as_ptr().add(index) as *const i8);
+            core::arch::asm!(
+                "prfm pldl1keep, [{address}]",
+                address = in(reg) self.table.as_ptr().add(index),
+                options(nostack, preserves_flags, readonly)
+            );
         }
     }
 
