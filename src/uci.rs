@@ -120,7 +120,9 @@ pub fn handle_command(
         "perft" => {
             let parts: Vec<&str> = command.split_whitespace().collect();
             if parts.len() > 1 {
-                if let Ok(depth) = parts[1].parse::<u32>() {
+                if let Ok(depth) = parts[1].parse::<u32>()
+                    && depth > 0
+                {
                     let start_time = std::time::Instant::now();
                     let result = perft_bulk(board, depth);
                     println!("{}", result);
