@@ -33,11 +33,11 @@ impl ClockOption {
         Self::DEPTH(depth)
     }
     pub fn compute_time_windows(our_clock: u64, our_inc: u64) -> (u64, u64) {
-        let max_time = (our_clock * MAX_TIME_FRAC / 1000)
+        let max_time = (our_clock * MAX_TIME_FRAC / 1000).saturating_sub(MOVE_OVERHEAD);
+        let hard_time = (our_clock * 46 / 100).min(max_time);
+        let compute_time = (our_clock / 24 + our_inc * 94 / 100)
             .saturating_sub(MOVE_OVERHEAD)
             .max(our_clock / 50);
-        let hard_time = (our_clock * 46 / 100).min(max_time);
-        let compute_time = ((our_clock) / 24 + (our_inc * 94) / 100).saturating_sub(MOVE_OVERHEAD);
         let soft_time = (compute_time * 73 / 100).min(hard_time);
         (hard_time, soft_time)
     }
