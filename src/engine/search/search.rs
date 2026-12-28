@@ -327,6 +327,17 @@ fn search_common(
     }
 
     if board.is_board_draw() {
+        if board.game_state.is_check && board.game_state.halfmove_clock >= 100 {
+            let mut evasions = MoveList::new();
+            generate_moves(
+                board,
+                crate::engine::movegen::generate::GENTYPE::AllMoves,
+                &mut evasions,
+            );
+            if evasions.is_empty() {
+                return -MATE_VALUE + ply;
+            }
+        }
         return 0;
     }
 
