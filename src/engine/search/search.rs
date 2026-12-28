@@ -390,13 +390,14 @@ fn search_common(
         refs.table.prefetch(board.calc_hash_after_null_move());
         let r = 3 + depth / 4;
         board.make_null_move();
+        let mut null_pv = Vec::new();
         let null_move_score = -search_common(
             board,
             depth - 1 - r,
             ply + 1,
             -beta,
             -beta + 1,
-            pv,
+            &mut null_pv,
             refs,
             time_manager,
         );
