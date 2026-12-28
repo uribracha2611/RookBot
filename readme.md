@@ -94,8 +94,8 @@ Ptnml(0-2): [58, 211, 307, 179, 45], WL/DD Ratio: 1.56
 Rookbot uses Rust's `portable_simd` feature, which requires a **nightly** Rust toolchain.
 
 ```bash
-git clone https://github.com
-cd Rookbot
+git clone https://github.com/uribracha2611/RookBot.git
+cd RookBot
 rustup override set nightly
 RUSTFLAGS="-C target-cpu=native" cargo build --release
 ```
